@@ -103,6 +103,18 @@ main>section:not(.hero){padding:100px 24px;text-align:center}.section-inner{max-
 .receipt-dialog .submit{margin-top:20px}
 @media(prefers-reduced-motion:reduce){.receipt-dialog[open]{animation:none}}
 
+
+/* 婚禮背景音樂：獨立於版面及 RSVP 的浮動播放按鈕 */
+.music-toggle{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:19;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffffb0;border-radius:50%;background:#8da399e8;color:white;box-shadow:0 6px 23px #344a3e30;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0;cursor:pointer;transition:background .2s,transform .2s}
+.music-toggle:hover{background:#758f82}.music-toggle:active{transform:scale(.96)}
+.music-toggle svg{width:23px;height:23px;display:block;flex:none}
+.music-toggle[data-playing="true"] .music-note{animation:musicSpin 5s linear infinite}
+.music-toggle[data-enabled="false"] .music-muted-mark{display:block}
+.music-toggle[data-enabled="true"] .music-muted-mark{display:none}
+@keyframes musicSpin{to{transform:rotate(360deg)}}
+@media(max-width:650px){.music-toggle{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){.music-toggle .music-note{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -186,6 +198,15 @@ main>section:not(.hero){padding:100px 24px;text-align:center}.section-inner{max-
   <p class="receipt-name">期待 3/28 與您相見</p>
   <button type="button" class="submit" id="receiptClose">關閉　CLOSE</button>
 </dialog>
+<audio id="bgMusic" autoplay loop preload="auto">
+  <source src="wedding-romantic.mp3" type="audio/mpeg">
+</audio>
+<button type="button" class="music-toggle" id="musicToggle" data-playing="false" data-enabled="true" aria-pressed="true" aria-label="背景音樂已開啟，等待播放" title="背景音樂已開啟，等待播放">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="music-note"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></g>
+    <path class="music-muted-mark" d="M3 3l18 18"/>
+  </svg>
+</button>
 <script>
 "use strict";
 const wedding = new Date("2027-03-28T12:30:00+08:00").getTime();
@@ -361,6 +382,76 @@ form.addEventListener("submit", async event => {
     button.disabled = false;
   }
 });
+
+// 背景音樂預設開啟：先嘗試有聲自動播放，被阻擋時保留開啟狀態等待有效互動。
+const bgMusic = document.getElementById("bgMusic");
+const musicToggle = document.getElementById("musicToggle");
+let manuallyPaused = false;
+let playPending = false;
+let playAttempt = 0;
+bgMusic.muted = false;
+bgMusic.defaultMuted = false;
+try { bgMusic.volume = 0.35; } catch (_) { /* 手機音量可能由系統控制 */ }
+
+function updateMusicState(){
+  const enabled = !manuallyPaused;
+  const playing = enabled && !bgMusic.paused && !bgMusic.ended;
+  const label = playing ? "暫停背景音樂" : enabled ? "背景音樂已開啟，點擊播放" : "播放背景音樂";
+  musicToggle.dataset.enabled = String(enabled);
+  musicToggle.dataset.playing = String(playing);
+  musicToggle.setAttribute("aria-pressed", String(enabled));
+  musicToggle.setAttribute("aria-label", label);
+  musicToggle.title = label;
+}
+function tryPlayMusic(fromInteraction = false){
+  if (manuallyPaused || !bgMusic.paused || (playPending && !fromInteraction)) return;
+  playPending = true;
+  const attempt = ++playAttempt;
+  try {
+    Promise.resolve(bgMusic.play()).catch(() => {
+      // 自動播放遭阻擋仍保持「開啟」意願，不顯示已暫停的斜線圖示。
+      if (attempt === playAttempt) updateMusicState();
+    }).finally(() => {
+      if (attempt === playAttempt) {
+        playPending = false;
+        updateMusicState();
+      }
+    });
+  } catch (_) {
+    if (attempt === playAttempt) {
+      playPending = false;
+      updateMusicState();
+    }
+  }
+}
+musicToggle.addEventListener("click", () => {
+  if (!bgMusic.paused) {
+    manuallyPaused = true;
+    ++playAttempt;
+    playPending = false;
+    bgMusic.removeAttribute("autoplay");
+    bgMusic.pause();
+    updateMusicState();
+  } else {
+    manuallyPaused = false;
+    updateMusicState();
+    tryPlayMusic(true);
+  }
+});
+function startMusicAfterInteraction(event){
+  if (musicToggle.contains(event.target)) return;
+  if (!manuallyPaused && bgMusic.paused) tryPlayMusic(true);
+}
+document.addEventListener("click", startMusicAfterInteraction, {capture:true});
+document.addEventListener("keydown", startMusicAfterInteraction, {capture:true});
+document.addEventListener("touchend", startMusicAfterInteraction, {capture:true,passive:true});
+document.addEventListener("pointerup", event => {
+  if (event.pointerType === "touch" || event.pointerType === "pen") startMusicAfterInteraction(event);
+}, {capture:true,passive:true});
+for (const type of ["play","pause","ended","error"]) bgMusic.addEventListener(type, updateMusicState);
+updateMusicState();
+tryPlayMusic();
+
 </script>
 </body>
 </html>
