@@ -196,6 +196,10 @@ main > section.wedding-gallery {
   .wedding-gallery-row[aria-hidden="true"], .wedding-gallery-toggle { display: none; }
 }
 
+.mobile-break { display: none; }
+@media (max-width: 650px) {
+  .mobile-break { display: initial; }
+}
 </style>
 </head>
 <body>
@@ -216,7 +220,7 @@ main > section.wedding-gallery {
 <div class="count-card"><span class="count-num" id="minutes">—</span><span class="count-unit">分<i>Mins</i></span></div>
 <div class="count-card"><span class="count-num" id="seconds">—</span><span class="count-unit">秒<i>Secs</i></span></div></div>
 <p class="form-note" id="count-note">2027.03.28 · 12:30 PM · 台灣時間</p>
-<p class="quote">我們曾把思念折進遠距離的車票，如今要把世界走成日常的風景<br><b>E</b>ndless <b>J</b>oy, Lifelong Journey.</p>
+<p class="quote">我們曾把思念折進遠距離的車票，<br class="mobile-break">如今要把世界走成日常的風景<br><b>E</b>ndless <b>J</b>oy, Lifelong Journey.</p>
 </div></section>
 <section class="wedding-gallery" id="weddingGallery" aria-label="婚紗與登記紀念照片">
   <div class="wedding-gallery-viewport">
@@ -247,7 +251,7 @@ main > section.wedding-gallery {
 <details><summary><span>交通指引 · 大眾運輸</span></summary><div class="traffic-content"><p>搭乘台鐵至 <span class="no-wrap">彰化車站</span>，建議轉乘計程車前往 <span class="no-wrap">唯愛庭園</span>。</p><p>地址：<span class="no-wrap">彰化市大埔路2巷126號</span></p></div></details>
 </div></article></div></section>
 <section id="rsvp" class="rsvp"><div class="section-inner">
-<form id="rsvpForm" class="form-card" action="https://docs.google.com/forms/d/e/1FAIpQLSd0shouNtn4s-lXfjmMyV8bIiTFDZL8MSW-Bh5jt1vlFipvNQ/formResponse" method="POST" target="_self" autocomplete="off"><div class="form-head"><div class="section-kicker">03 / R.S.V.P.</div><h2 class="section-title">出席回函</h2><div class="section-kicker">Awaiting your reply</div><p>給每一個曾參與我們成長過程的您：<br>我們要結婚了！<br>從國中相識到並肩看遍山海，我們終於要攜手奔向名為「家」的本壘。<br>誠摯邀請您前來見證我們的重要時刻。</p></div>
+<form id="rsvpForm" class="form-card" action="https://docs.google.com/forms/d/e/1FAIpQLSd0shouNtn4s-lXfjmMyV8bIiTFDZL8MSW-Bh5jt1vlFipvNQ/formResponse" method="POST" target="_self" autocomplete="off"><div class="form-head"><div class="section-kicker">03 / R.S.V.P.</div><h2 class="section-title">出席回函</h2><div class="section-kicker">Awaiting your reply</div><p>給每一個曾參與我們成長過程的您：<br>我們要結婚了！<br>從國中相識到並肩看遍山海，<br class="mobile-break">我們終於要攜手奔向名為「家」的本壘。<br>誠摯邀請您前來見證我們的重要時刻。</p></div>
 <div class="form-grid">
 <div class="field"><label for="guestName">姓名 <span>NAME</span></label><input id="guestName" name="entry.352119414" type="text" placeholder="請輸入您的大名" required autocomplete="off"></div>
 <div class="field"><label for="relationship">與新人關係 <span>RELATIONSHIP</span></label><select id="relationship" name="entry.701215071" required><option value="" selected disabled>請選擇您與新人的關係</option><option>男方家人親戚</option><option>男方好友</option><option>男方同事</option><option>女方家人親戚</option><option>女方好友</option><option>女方同事</option></select></div>
