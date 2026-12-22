@@ -170,12 +170,26 @@ main > section.wedding-gallery {
   object-position: center;
   border-radius: 5px;
 }
-.wedding-gallery[data-ready] .wedding-gallery-viewport { overflow: hidden; }
-.wedding-gallery[data-ready] .wedding-gallery-track {
-  animation: wedding-gallery-scroll 62s linear infinite;
+.wedding-gallery-row[aria-hidden="true"] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .wedding-gallery[data-ready] .wedding-gallery-viewport { overflow: hidden; }
+  .wedding-gallery[data-ready] .wedding-gallery-track { position: relative; }
+  .wedding-gallery[data-ready] .wedding-gallery-row {
+    /* Half a cycle apart, so each row wraps while outside the viewport. */
+    animation: wedding-gallery-scroll 124s -62s linear infinite;
+  }
+  .wedding-gallery[data-ready] .wedding-gallery-row[aria-hidden="true"] {
+    display: flex;
+    position: absolute;
+    inset: 0 auto auto 0;
+    animation-delay: 0s;
+  }
+  .wedding-gallery[data-paused] .wedding-gallery-row { animation-play-state: paused; }
 }
-.wedding-gallery[data-paused] .wedding-gallery-track { animation-play-state: paused; }
-@keyframes wedding-gallery-scroll { to { transform: translateX(-50%); } }
+@keyframes wedding-gallery-scroll {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(-100%, 0, 0); }
+}
 .wedding-gallery-toggle {
   display: block;
   margin: 5px auto 0;
@@ -191,9 +205,7 @@ main > section.wedding-gallery {
 }
 .wedding-gallery-toggle[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .wedding-gallery[data-ready] .wedding-gallery-viewport { overflow-x: auto; }
-  .wedding-gallery[data-ready] .wedding-gallery-track { animation: none; }
-  .wedding-gallery-row[aria-hidden="true"], .wedding-gallery-toggle { display: none; }
+  .wedding-gallery-toggle { display: none; }
 }
 
 .mobile-break { display: none; }
@@ -552,13 +564,16 @@ tryPlayMusic();
 </script>
 
 <script>
-(() => {
+(async () => {
   const gallery = document.getElementById("weddingGallery");
   const track = gallery.querySelector(".wedding-gallery-track");
   const toggle = gallery.querySelector(".wedding-gallery-toggle");
   const repeat = track.firstElementChild.cloneNode(true);
   repeat.setAttribute("aria-hidden", "true");
   track.append(repeat);
+  // Both rows must be ready to paint before the animation starts.
+  const photos = Array.from(track.querySelectorAll(".wedding-gallery-photo"));
+  await Promise.allSettled(photos.map(photo => photo.decode()));
   gallery.dataset.ready = "";
   toggle.hidden = false;
 
